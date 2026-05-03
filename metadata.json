@@ -1,0 +1,6 @@
+{
+  "name": "Aetheria Study Assistant",
+  "description": "An iOS-style glassmorphic study assistant using local course materials and global search to help you learn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

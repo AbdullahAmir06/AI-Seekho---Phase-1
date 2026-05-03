@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 1. Courses
+    match /courses/{courseId} {
+      function isValidCourse(data) {
+        return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+               data.ownerId == request.auth.uid &&
+               data.createdAt is timestamp;
+      }
+
+      allow create: if isSignedIn() && isValidCourse(request.resource.data);
+      allow read: if isOwner(resource.data.ownerId);
+      allow update: if isOwner(resource.data.ownerId) && isValidCourse(request.resource.data) &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description']);
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // 2. Materials
+    match /materials/{materialId} {
+      function isValidMaterial(data) {
+        return data.courseId is string &&
+               data.content is string &&
+               data.content.size() > 0 &&
+               data.ownerId == request.auth.uid &&
+               data.createdAt is timestamp;
+      }
+
+      allow create: if isSignedIn() && isValidMaterial(request.resource.data) &&
+                      get(/databases/$(database)/documents/courses/$(request.resource.data.courseId)).data.ownerId == request.auth.uid;
+      allow read: if isOwner(resource.data.ownerId);
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // 3. Chat Sessions
+    match /chatSessions/{sessionId} {
+      function isValidSession(data) {
+        return data.courseId is string &&
+               data.userId == request.auth.uid &&
+               data.createdAt is timestamp;
+      }
+
+      allow create: if isSignedIn() && isValidSession(request.resource.data);
+      allow read: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && 
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessageAt']);
+      allow delete: if isOwner(resource.data.userId);
+
+      // Subcollection: Messages
+      match /messages/{messageId} {
+        function isValidMessage(data) {
+          return data.sessionId == sessionId &&
+                 data.userId == request.auth.uid &&
+                 data.role in ['user', 'model'] &&
+                 data.content is string &&
+                 data.createdAt is timestamp;
+        }
+
+        allow create: if isSignedIn() && 
+                        isValidMessage(request.resource.data);
+        allow read: if isOwner(resource.data.userId);
+      }
+    }
+
+    // 4. Quizzes
+    match /quizzes/{quizId} {
+      function isValidQuiz(data) {
+        return data.courseId is string &&
+               data.userId == request.auth.uid &&
+               data.questions is list &&
+               (data.score is number || data.score == null) &&
+               data.createdAt is timestamp;
+      }
+
+      allow create: if isSignedIn() && isValidQuiz(request.resource.data);
+      allow read: if isOwner(resource.data.userId);
+    }
+  }
+}

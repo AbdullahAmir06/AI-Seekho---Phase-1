@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "An academic course containing study materials.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "createdAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Study material extracted from PDF or PPT.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "content", "ownerId", "createdAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A conversation history for a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastMessageAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "userId", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An individual message in a chat session.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "content": { "type": "string" },
+        "source": { "type": "string", "enum": ["local", "global"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "userId", "role", "content", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "A generated quiz and its results.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "userId": { "type": "string" },
+        "questions": { "type": "array" },
+        "score": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "userId", "questions", "createdAt"]
+    }
+  },
+  "firestore": {
+    "courses/{courseId}": {
+      "schema": "Course",
+      "description": "Top-level collection for courses."
+    },
+    "materials/{materialId}": {
+      "schema": "Material",
+      "description": "Collection for extracted study materials."
+    },
+    "chatSessions/{sessionId}": {
+      "schema": "ChatSession",
+      "description": "Collection for chat sessions."
+    },
+    "chatSessions/{sessionId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Sub-collection for messages within a session."
+    },
+    "quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Collection for quizzes."
+    }
+  }
+}
