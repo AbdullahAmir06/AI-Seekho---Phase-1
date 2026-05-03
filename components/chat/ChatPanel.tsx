@@ -140,7 +140,7 @@ export function ChatPanel({ course, isActive }: { course: any; isActive?: boolea
       });
 
       // 2. Dual-Phase LLM Call
-      const contextText = materials.map(m => `### DOCUMENT: ${m.title}\n${m.content}`).join('\n\n').substring(0, 200000); 
+      const contextText = materials.map(m => `### DOCUMENT: ${m.title}\n${m.content}`).join('\n\n').substring(0, 500000); 
       const prompt = `
         You are Aetheria, a specialized study assistant for the course: "${course.name}".
         
@@ -149,8 +149,8 @@ export function ChatPanel({ course, isActive }: { course: any; isActive?: boolea
            Start with: "Based on your provided material..." 
            IMPORTANT: You currently have ${materials.length} total documents in your knowledge base for this course. 
            The documents are: ${materials.map(m => m.title).join(', ')}.
-           If the user asks how many documents you have, reply with "${materials.length}".
-           If the info is missing, say: "Your material does not contain this information."
+           If the user asks how many documents you have, you MUST reply with exactly "${materials.length}".
+           If the info is missing in materials, say: "Your material does not contain this information."
            
         2. PHASE 2 [Global Knowledge]: Supplement with external knowledge using Google Search.
            Start with: "According to general resources..."
@@ -274,9 +274,10 @@ export function ChatPanel({ course, isActive }: { course: any; isActive?: boolea
           <button 
             type="submit"
             disabled={isTyping || !inputText.trim()}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-liquid-cyan hover:text-white transition-all disabled:opacity-30 disabled:text-white/20 active:scale-95 z-10"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-liquid-cyan hover:text-white transition-all disabled:opacity-20 disabled:grayscale active:scale-75 z-10"
+            title="Send Message"
           >
-            <Send className="h-6 w-6 fill-current" />
+            <Send className="h-5 w-5" />
           </button>
         </form>
       </div>
